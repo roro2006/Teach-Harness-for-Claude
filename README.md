@@ -43,7 +43,7 @@ For the complete experience — graded quizzes with instant ✓/✗ feedback, re
 
 **Requirements:**
 - [pi](https://github.com/earendil-works/pi)
-- [pi-interactive-subagents](https://github.com/amosblomqvist/pi-interactive-subagents) — needed for the researcher and visual maker subagents (tmux only). Without it you still get the teaching skill; you lose the researcher and generated visuals.
+- The `extensions/interactive-subagents/` directory in this repo replaces the external [pi-interactive-subagents](https://github.com/amosblomqvist/pi-interactive-subagents) dependency. Install it from `extensions/interactive-subagents/` — needed for the researcher and visual maker subagents (tmux only). Without it you still get the teaching skill; you lose the researcher and generated visuals.
 
 **Install** from your learning project root:
 
@@ -72,6 +72,9 @@ Then open pi in that directory. (Or copy the pieces you want into an existing pr
 | `extensions/quiz.ts` | Pi extension — graded multiple-choice with ✓/✗ and explanations |
 | `extensions/md-log.ts` | Pi extension — mirrors session to an Obsidian markdown file |
 | `extensions/visual-tools/` | Pi extension — rendering tools used by the diagram maker subagents |
+| `extensions/interactive-subagents/` | Pi extension — tmux subagent orchestration (enables researcher, mermaid-maker, svg-maker) |
+| `agents/scout.md` | Pi subagent — fast read-only codebase recon |
+| `agents/worker.md` | Pi subagent — general-purpose autonomous code assistant |
 
 ---
 
