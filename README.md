@@ -1,22 +1,20 @@
 # Teach Harness for Claude
 
-A structured teaching methodology encoded for Claude. Works as **Claude Code global commands** (no extra setup) or as a full **Pi configuration** with graded quizzes, visual makers, and Obsidian logging.
+A structured teaching methodology encoded as Claude Code slash commands. Invoke `/teach` in any Claude Code session to get a tutor that maps where you are, designs the path to where you want to be, and builds it one confirmed step at a time.
 
-## The methodology
+## Setup
 
-Two principles drive every session:
+**1. Create the commands directory** (skip if it already exists):
 
-1. **Unconditional truths first.** Lock in the rock-solid foundations before building anything on top. Facts that can be accepted at face value commit instantly; mid-level facts don't. Start from the ground.
+```bash
+# macOS / Linux
+mkdir -p ~/.claude/commands
 
-2. **"How could I have discovered this?"** Make facts feel discovered, not decreed. Walk through the motivated path so every step has a visible reason to exist. Nothing appears from nowhere.
+# Windows (PowerShell)
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\commands"
+```
 
-Every session runs **probe → plan → teach**: map the learner's current edge, design the dependency graph to their goal, build it one confirmed node at a time.
-
----
-
-## Claude Code (global commands)
-
-Install the teaching methodology as slash commands available in any Claude Code session:
+**2. Copy the commands:**
 
 ```bash
 # macOS / Linux
@@ -24,36 +22,45 @@ cp commands/teach.md ~/.claude/commands/teach.md
 cp commands/visualize.md ~/.claude/commands/visualize.md
 
 # Windows (PowerShell)
-Copy-Item commands\teach.md $env:USERPROFILE\.claude\commands\teach.md
-Copy-Item commands\visualize.md $env:USERPROFILE\.claude\commands\visualize.md
+Copy-Item commands\teach.md "$env:USERPROFILE\.claude\commands\teach.md"
+Copy-Item commands\visualize.md "$env:USERPROFILE\.claude\commands\visualize.md"
 ```
 
-Create `~/.claude/commands/` first if it doesn't exist. Then start a new Claude Code session — `/teach` and `/visualize` appear in autocomplete.
+**3. Start a new Claude Code session.** Type `/teach` or `/visualize` — they appear in autocomplete.
 
-**What they do:**
-
-- `/teach` — runs the full probe → plan → teach methodology. Uses `AskUserQuestion` for quizzes and `WebSearch`/`WebFetch` for fact verification before teaching anything uncertain. Presents a Mermaid DAG plan before each lesson.
-- `/visualize` — generates Mermaid or SVG diagrams inline as fenced code blocks. Mermaid renders natively on GitHub and in many editors; paste into [mermaid.live](https://mermaid.live) to render standalone.
+That's it. No extra dependencies, no configuration.
 
 ---
 
-## Pi (full system)
+## Commands
 
-For the complete experience — graded quizzes with instant ✓/✗ feedback, render-and-verify diagram makers, Obsidian markdown logging, and a web researcher subagent — use this repo as a Pi configuration.
+### `/teach`
 
-**Requirements:**
-- [pi](https://github.com/earendil-works/pi)
-- The `extensions/interactive-subagents/` directory in this repo replaces the external [pi-interactive-subagents](https://github.com/amosblomqvist/pi-interactive-subagents) dependency. Install it from `extensions/interactive-subagents/` — needed for the researcher and visual maker subagents (tmux only). Without it you still get the teaching skill; you lose the researcher and generated visuals.
+Runs a full teaching session using the probe → plan → teach methodology:
 
-**Install** from your learning project root:
+1. **Probe** — Claude quizzes you (via `AskUserQuestion`) to locate exactly where your understanding runs out across every strand the lesson will depend on. It binary-searches your edge: all-correct means the questions were too easy, so it escalates until something breaks. One wrong answer isn't enough — it probes around it to characterize the gap.
 
-```bash
-git clone https://github.com/roro2006/Teach-Harness-for-Claude .pi
-```
+2. **Plan** — Claude uses `WebSearch` and `WebFetch` to verify the topic before designing anything, then builds a dependency graph from unconditional truths to your goal and presents it as a Mermaid DAG. You approve the plan before anything is taught.
 
-Then open pi in that directory. (Or copy the pieces you want into an existing project config.)
+3. **Teach** — Each node in the graph gets the same treatment: motivate why it's needed now, establish it (via Socratic quiz or direct narration), show how it connects to what's already solid, then quiz-check that it landed before building anything on top.
 
-**Note on `ask-user-question`:** use the copy bundled here. If your setup already has an `ask-user-question` extension, replace it with this one — popups serialize through a shared UI lock that only works when it's the same implementation.
+### `/visualize`
+
+Adds a diagram to a lesson when structure or geometry makes something clearer than prose alone. Generates a fenced Mermaid or SVG code block inline. Mermaid renders natively on GitHub and in many editors; paste into [mermaid.live](https://mermaid.live) to render standalone.
+
+Use it when the idea is a **structure or relationship** (dependencies, flows, sequences, hierarchies) or **spatial or geometric** (coordinate geometry, number lines, vectors, function shapes). Skip it when prose or an equation already carries the idea clearly.
+
+---
+
+## The methodology
+
+Two principles drive every session. They are not tips — they are how the teaching works, every time.
+
+**Principle 1 — Unconditional truths first.** The brain won't fully commit to a fact if something more fundamental might later contradict it. The fix: start from the ground. Lock in facts that can be accepted at face value — no caveats, no conditions — before building anything on top. These commit instantly because they're safe. Everything else is built up from them explicitly, so the learner sees each new fact resting on the foundation.
+
+**Principle 2 — "How could I have discovered this?"** Facts feel arbitrary when there's no visible reason they had to be this way. The brain won't commit to arbitrary-feeling information. The fix: walk through the motivated discovery path — why this step, why this approach, what problem sends us here. Nothing appears from nowhere.
+
+The goal of both principles is the same: turn a pile of disconnected facts into a connected dependency graph where each node is held in place by its edges. Understanding preserves knowledge; memorization doesn't.
 
 ---
 
@@ -61,25 +68,8 @@ Then open pi in that directory. (Or copy the pieces you want into an existing pr
 
 | Path | Description |
 |---|---|
-| `commands/teach.md` | Claude Code slash command — teaching methodology |
-| `commands/visualize.md` | Claude Code slash command — diagram generation |
-| `skills/teach/SKILL.md` | Pi skill — teaching philosophy and process (source of the commands above) |
-| `skills/visualize/SKILL.md` | Pi skill — when and how to add visuals |
-| `agents/researcher.md` | Pi subagent — web research and fact verification |
-| `agents/mermaid-maker.md` | Pi subagent — renders Mermaid diagrams, verifies by visual inspection |
-| `agents/svg-maker.md` | Pi subagent — renders SVG geometry, verifies by visual inspection |
-| `extensions/ask-user-question.ts` | Pi extension — interactive question popups |
-| `extensions/quiz.ts` | Pi extension — graded multiple-choice with ✓/✗ and explanations |
-| `extensions/md-log.ts` | Pi extension — mirrors session to an Obsidian markdown file |
-| `extensions/visual-tools/` | Pi extension — rendering tools used by the diagram maker subagents |
-| `extensions/interactive-subagents/` | Pi extension — tmux subagent orchestration (enables researcher, mermaid-maker, svg-maker) |
-| `agents/scout.md` | Pi subagent — fast read-only codebase recon |
-| `agents/worker.md` | Pi subagent — general-purpose autonomous code assistant |
-
----
-
-## Notes
-
-The teaching skill is written for one learner. Edit the skill (or the commands) to fit how you learn best.
-
-The Pi system works without subagents — the main session does the teaching. You lose the researcher (fact verification before teaching) and the generated visuals, but the core methodology still runs.
+| `commands/teach.md` | The `/teach` slash command |
+| `commands/visualize.md` | The `/visualize` slash command |
+| `skills/` | Source skill definitions (Pi format, used to author the commands) |
+| `agents/` | Subagent definitions for the Pi version of the system |
+| `extensions/` | Pi extensions (quiz UI, Obsidian logging, visual rendering, subagent orchestration) |
